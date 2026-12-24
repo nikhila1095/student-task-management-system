@@ -1,65 +1,127 @@
 # StudyFlow — Student Task Management System
 
-StudyFlow is a small MERN-stack application that helps students organise assignments, study goals and other tasks in one place.
+StudyFlow is a MERN-stack application designed to help students organize assignments, study goals, and daily tasks. It provides a simple task management dashboard where users can create, update, delete, search, filter, and track tasks based on their status and priority.
+
+## Project Objectives
+
+- Keep academic tasks and due dates organized in one place.
+- Make task progress easy to monitor.
+- Provide a simple and responsive task management interface.
+- Demonstrate full-stack development using React, Express, Node.js, and MongoDB.
+- Validate task information in both the frontend and backend.
 
 ## Features
 
-- Create, view, edit and delete tasks (CRUD).
-- Set a task priority: Low, Medium or High.
-- Track task status: Pending, In Progress or Completed.
-- Add an optional due date and description.
-- Search tasks by title or description.
+- Create, view, edit, and delete tasks.
+- Add task titles and descriptions.
+- Set task priority: Low, Medium, or High.
+- Track task status: Pending, In Progress, or Completed.
+- Assign due dates to tasks.
+- Search tasks by title and description.
 - Filter tasks by status.
-- Dashboard summary counts.
-- Form validation, API validation and error messages.
-- Responsive React interface.
+- View dashboard counts for total, pending, in-progress, and completed tasks.
+- Frontend form validation.
+- Backend API validation and error handling.
+- Database connection health checking.
+- Responsive user interface.
 
-## Technology stack
+## Technology Stack
 
-- **MongoDB** — stores task documents.
-- **Express.js** — REST API.
-- **React.js + Vite** — user interface.
-- **Node.js** — server runtime.
-- **Mongoose** — MongoDB object modelling.
-- **express-validator** — request validation.
+| Technology | Purpose |
+|---|---|
+| React 18 | Frontend interface and application state |
+| Vite | Frontend development server and tooling |
+| Node.js | Backend JavaScript runtime |
+| Express.js | REST API and middleware |
+| MongoDB | Database for storing tasks |
+| Mongoose | MongoDB schema, models, and validation |
+| express-validator | API request validation |
+| HTML5 | Application structure |
+| CSS3 | Application styling |
+| JavaScript | Application functionality |
 
-## Architecture
+## Project Architecture
 
 ```text
 student-task-management-system/
+│
 ├── client/
-│   └── src/
-│       ├── components/       # Task form and task card
-│       ├── api.js            # Frontend API requests
-│       ├── App.jsx           # Dashboard and application state
-│       └── styles.css
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── TaskForm.jsx
+│   │   │   └── TaskCard.jsx
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── taskValidation.js
+│   │   └── styles.css
+│   │
+│   └── test/
+│       └── taskValidation.test.mjs
+│
 ├── server/
-│   └── src/
-│       ├── middleware/       # Not-found and error handling
-│       ├── models/           # Mongoose Task model
-│       ├── routes/           # REST API endpoints
-│       └── server.js
+│   ├── src/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── health.js
+│   │   └── server.js
+│   │
+│   └── test/
+│       └── taskRoutes.test.mjs
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── add-task.png
+│   ├── task-list.png
+│   └── search-filter.png
+│
 ├── package.json
 └── README.md
 ```
 
-The React client sends HTTP requests to the Express API. Express validates requests and uses the Mongoose Task model to read and write documents in MongoDB.
+The React frontend communicates with the Express backend through REST API requests. The backend validates incoming requests and uses Mongoose to interact with MongoDB.
+
+The API provides task management endpoints under `/api/tasks` and a database-aware health endpoint at `/api/health`.
 
 ## Requirements
 
-- Node.js 18 or later
-- npm
-- MongoDB Community Server running locally, or a MongoDB Atlas connection string
-- Visual Studio Code
+- Windows 10 or later.
+- Node.js and npm compatible with the project dependencies.
+- MongoDB Community Server running locally or a MongoDB Atlas connection URI.
+- Visual Studio Code or another code editor.
 
-## Installation and execution
+## Installation and Setup
 
-1. Extract the ZIP and open the `student-task-management-system` folder in VS Code.
-2. Start MongoDB locally, or create a database in MongoDB Atlas.
-3. In the `server` folder, copy `.env.example` to `.env`.
-4. Edit `server/.env` and set `MONGODB_URI` to your MongoDB connection string.
+### Step 1: Clone the Repository
 
-Example local configuration:
+```bash
+git clone https://github.com/nikhila1095/student-task-management-system.git
+```
+
+### Step 2: Open the Project Folder
+
+```bash
+cd student-task-management-system
+```
+
+### Step 3: Install Dependencies
+
+Open PowerShell in the project root folder and execute:
+
+```powershell
+npm.cmd install
+npm.cmd run install:all
+```
+
+### Step 4: Configure Environment Variables
+
+Create the backend environment file:
+
+```powershell
+Copy-Item server\.env.example server\.env
+```
+
+Configure the following values in `server/.env`:
 
 ```env
 PORT=5000
@@ -67,103 +129,154 @@ MONGODB_URI=mongodb://127.0.0.1:27017/student_task_manager
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
-5. Open a terminal in the project root and run:
+Make sure MongoDB is running before starting the application.
 
-```bash
-npm install
-npm run install:all
-npm run dev
+**Security note:** Never upload passwords, access tokens, or private database credentials to GitHub. Keep your actual `.env` file private.
+
+## Running the Application
+
+Start the frontend and backend together from the project root:
+
+```powershell
+npm.cmd run dev
 ```
 
-6. Open the frontend at `http://localhost:5173`.
-7. The API runs at `http://localhost:5000`. Test `http://localhost:5000/api/health` to check the backend.
+Alternatively, start them separately.
 
-If `npm run install:all` is not recognised by your shell, run `npm install` inside both the `server` and `client` folders.
+**Backend:**
 
-## API endpoints
+```powershell
+npm.cmd run server
+```
 
-| Method | Endpoint | Purpose |
+**Frontend:**
+
+```powershell
+npm.cmd run client
+```
+
+### Application URLs
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:5000 |
+| Health Check | http://localhost:5000/api/health |
+
+## API Endpoints
+
+| HTTP Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Health check |
-| GET | `/api/tasks` | List all tasks |
-| GET | `/api/tasks/:id` | Get one task |
-| POST | `/api/tasks` | Create a task |
-| PUT | `/api/tasks/:id` | Update a task |
+| GET | `/api/health` | Check API and database health |
+| GET | `/api/tasks` | Retrieve all tasks |
+| GET | `/api/tasks/:id` | Retrieve a specific task |
+| POST | `/api/tasks` | Create a new task |
+| PUT | `/api/tasks/:id` | Update an existing task |
 | DELETE | `/api/tasks/:id` | Delete a task |
 
-Optional list query parameters: `status` and `search`.
+The task listing endpoint also supports optional `status` and `search` query parameters.
 
-Example create request:
+## Automated Testing
 
-```json
-{
-  "title": "Complete DBMS assignment",
-  "description": "Finish normalisation exercises",
-  "priority": "High",
-  "status": "Pending",
-  "dueDate": "2026-12-27"
-}
+The project includes automated tests using Node.js's built-in test runner.
+
+Run the tests from the project root:
+
+```powershell
+npm.cmd test
 ```
 
-## Testing checklist
+### Testing Coverage
 
-Manually verify these workflows before submitting:
+- Task form validation.
+- Required and whitespace-only title validation.
+- Title and description length limits.
+- Priority and status validation.
+- Due-date validation.
+- Task creation and retrieval.
+- Task updating and deletion.
+- Invalid task IDs and request payloads.
+- Search and filtering.
+- API error handling.
+- Mongoose model validation.
+- Database health response.
 
-- [ ] Create a task with a valid title.
-- [ ] Try a title shorter than 2 characters and confirm validation appears.
-- [ ] Edit a task and confirm the updated data is displayed.
-- [ ] Mark a task Completed, then mark it Pending again.
-- [ ] Delete a task and confirm it disappears.
-- [ ] Search using a word in a task title and description.
-- [ ] Filter tasks by each status.
-- [ ] Stop the backend and confirm the frontend displays a connection error.
-- [ ] Restart the backend and confirm tasks load from MongoDB.
+### Latest Test Results
 
-No automated test suite is included in this starter project. Complete the checklist and add automated tests if time permits.
+| Test Result | Count |
+|---|---:|
+| Total Tests | 15 |
+| Passed | 15 |
+| Failed | 0 |
+| Skipped | 0 |
 
-## Screenshots / demonstration
+**Result: All 15 automated tests passed successfully.**
 
-Add your own screenshots after running the application:
+Backend API tests use mocked Mongoose model operations. They do not connect to or modify the actual MongoDB database.
 
-### Dashboard
-![Dashboard](screenshots/dashboard.png)
+## Application Screenshots
 
-### Add Task
-![Add Task](screenshots/add-task.png)
+### 1. Dashboard
 
-### Task List
+![StudyFlow Dashboard](screenshots/dashboard.png)
+
+### 2. Add Task
+
+![Add Task Form](screenshots/add-task.png)
+
+### 3. Task List
+
 ![Task List](screenshots/task-list.png)
 
-### Search and Filter
+### 4. Search and Filter
+
 ![Search and Filter](screenshots/search-filter.png)
 
+## CodeZero Development Activities
 
-## Code0 development activity log (complete this honestly)
+The following activities were completed using the CodeZero VS Code extension as part of the project development and improvement process.
 
-The assessment asks candidates to use the Code0 VS Code extension and document 3–5 activities. Install and use the extension during your own development. Replace the examples below with what you actually did; do not claim an activity you did not perform.
+| Activity | Task / Objective | Files / Areas | Work Completed | Outcome |
+|---|---|---|---|---|
+| 1. Project Code Review | Review the existing MERN application | Frontend, backend, database | Reviewed project structure, validation, API handling, security, and possible improvements. | Identified improvement areas. |
+| 2. Frontend Form Validation | Improve task form validation | `client/src/components/TaskForm.jsx` | Added required-field checks, length limits, date validation, and field-level error messages. | Improved form input validation. |
+| 3. Backend API Validation | Improve API validation and error handling | `taskRoutes.js`, `errorMiddleware.js`, `Task.js`, `server.js` | Added request validation, invalid ID handling, consistent API errors, and database-aware health checks. | Improved backend reliability. |
+| 4. Automated Testing | Add automated application tests | `package.json`, frontend and backend test files, `health.js`, `TaskForm.jsx` | Added dependency-free frontend, API, and health-check tests. | 15 tests passed, 0 failed. |
+| 5. Project Documentation | Improve project documentation | `README.md` | Added project overview, features, architecture, installation instructions, screenshots, testing information, and limitations. | Improved project documentation. |
 
-| Activity | What Code0 helped with | What I independently verified | Final outcome |
-|---|---|---|---|
-| 1. React task form | [Record your actual use] | [What you tested] | [Actual result] |
-| 2. Express API | [Record your actual use] | [What you tested] | [Actual result] |
-| 3. MongoDB model | [Record your actual use] | [What you tested] | [Actual result] |
-| 4. Validation and errors | [Record your actual use] | [What you tested] | [Actual result] |
-| 5. UI refinement | [Record your actual use] | [What you tested] | [Actual result] |
+## Known Limitations
 
-## Known limitations
+- The application currently does not include user registration or login.
+- Tasks are displayed on a shared task board.
+- Task listing is not paginated.
+- Search and filtering operate on the loaded task list.
+- Production deployment requires environment-specific database configuration and appropriate CORS settings.
 
-- This learning project does not include user registration or login.
-- It is intended as a single shared task board, not a multi-user system.
-- No automated unit or integration tests are included yet.
-- Configure a production MongoDB URI and restrict CORS before deployment.
-- Add pagination and stronger search controls if the task list becomes large.
+## Future Improvements
 
-## Before publishing to GitHub
+- Add user registration and authentication.
+- Introduce individual task ownership.
+- Implement pagination for large task collections.
+- Add more advanced search and filtering.
+- Expand integration testing using a dedicated test database.
+- Deploy the application to a production hosting platform.
 
-1. Run the application and test the workflows above.
-2. Add screenshots to the `docs` folder and update this README.
-3. Complete the Code0 activity log using your real development experience.
-4. Make sure `.env` is not committed. Only commit `.env.example`.
-5. Create a **public** GitHub repository and push the project.
-6. Be prepared to explain the React state, API routes, validation, Mongoose schema and database flow.
+## GitHub Repository
 
+**Project Repository:**
+
+https://github.com/nikhila1095/student-task-management-system
+
+## Conclusion
+
+StudyFlow demonstrates a full-stack Student Task Management System developed using the MERN technology stack. It provides essential task management features, frontend and backend validation, database integration, automated testing, and project documentation.
+
+The project helped demonstrate practical skills in React, Node.js, Express.js, MongoDB, API development, debugging, testing, and documentation.
+
+---
+
+**Project Name:** StudyFlow – Student Task Management System
+
+**Development Stack:** MERN (MongoDB, Express.js, React, Node.js)
+
+**Repository:** [GitHub – Student Task Management System](https://github.com/nikhila1095/student-task-management-system)

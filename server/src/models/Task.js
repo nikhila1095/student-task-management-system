@@ -27,7 +27,13 @@ const taskSchema = new mongoose.Schema(
     },
     dueDate: {
       type: Date,
-      default: null
+      default: null,
+      validate: {
+        validator(value) {
+          return value == null || !Number.isNaN(value.getTime());
+        },
+        message: "Due date must be a valid date."
+      }
     }
   },
   { timestamps: true }

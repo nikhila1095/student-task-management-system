@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import mongoose from "mongoose";
 import taskRoutes from "./routes/taskRoutes.js";
+import { createHealthHandler } from "./health.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 dotenv.config();
@@ -16,9 +17,7 @@ app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan("dev"));
 
-app.get("/api/health", (_req, res) => {
-  res.json({ success: true, message: "Student Task API is running" });
-});
+app.get("/api/health", createHealthHandler(mongoose.connection));
 
 app.use("/api/tasks", taskRoutes);
 app.use(notFound);

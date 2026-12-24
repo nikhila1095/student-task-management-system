@@ -16,16 +16,59 @@ function validateRequest(req, res, next) {
   next();
 }
 
+function rejectUnknownFields(req, res, next) {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return res.status(400).json({
+      success: false,
+      message: "Please submit task data as a JSON object.",
+      errors: ["Task data must be a JSON object."]
+    });
+  }
+
+  const allowedFields = ["title", "description", "priority", "status", "dueDate"];
+  const unknownFields = Object.keys(req.body || {}).filter((field) => !allowedFields.includes(field));
+
+  if (unknownFields.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Please check the submitted information.",
+      errors: [`Unexpected field(s): ${unknownFields.join(", ")}.`]
+    });
+  }
+  next();
+}
+
+function rejectEmptyUpdate(req, res, next) {
+  if (Object.keys(req.body || {}).length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Please provide at least one task field to update.",
+      errors: ["An update must include at least one valid task field."]
+    });
+  }
+  next();
+}
+
+function isValidDateOnly(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year
+    && date.getUTCMonth() === month - 1
+    && date.getUTCDate() === day;
+}
+
 const taskFields = [
   body("title").optional().isString().trim().isLength({ min: 2, max: 100 })
     .withMessage("Title must be between 2 and 100 characters."),
-  body("description").optional().isString().isLength({ max: 500 })
+  body("description").optional().isString().trim().isLength({ max: 500 })
     .withMessage("Description cannot exceed 500 characters."),
   body("priority").optional().isIn(["Low", "Medium", "High"])
     .withMessage("Priority must be Low, Medium or High."),
   body("status").optional().isIn(["Pending", "In Progress", "Completed"])
     .withMessage("Status is not valid."),
-  body("dueDate").optional({ nullable: true }).isISO8601()
+  body("dueDate").optional({ nullable: true }).custom((value) => value === null || isValidDateOnly(value))
     .withMessage("Due date must be a valid date.")
 ];
 
@@ -57,6 +100,7 @@ router.post(
       .withMessage("Title must be between 2 and 100 characters."),
     ...taskFields.slice(1)
   ],
+  rejectUnknownFields,
   validateRequest,
   async (req, res) => {
     const task = await Task.create(req.body);
@@ -73,6 +117,8 @@ router.get("/:id", [param("id").isMongoId().withMessage("Invalid task ID.")], va
 router.put(
   "/:id",
   [param("id").isMongoId().withMessage("Invalid task ID."), ...taskFields],
+  rejectUnknownFields,
+  rejectEmptyUpdate,
   validateRequest,
   async (req, res) => {
     const task = await Task.findByIdAndUpdate(req.params.id, req.body, {
